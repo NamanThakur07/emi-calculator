@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateEmi, validate } from './emi'
+import { calculateEmi, formatCurrency, MAX_AMOUNT, validate } from './emi'
 
 describe('calculateEmi', () => {
   it('computes the standard reducing-balance EMI', () => {
@@ -38,6 +38,11 @@ describe('validate', () => {
     expect(validate({ ...valid, amount: 'abc' })).toHaveProperty('amount')
   })
 
+  it('rejects an amount above the supported maximum', () => {
+    expect(validate({ ...valid, amount: String(MAX_AMOUNT + 1) })).toHaveProperty('amount')
+    expect(validate({ ...valid, amount: String(MAX_AMOUNT) })).toEqual({})
+  })
+
   it('rejects negative rates and rates above 100', () => {
     expect(validate({ ...valid, rate: '-1' })).toHaveProperty('rate')
     expect(validate({ ...valid, rate: '101' })).toHaveProperty('rate')
@@ -48,5 +53,18 @@ describe('validate', () => {
     expect(validate({ ...valid, tenure: '0' })).toHaveProperty('tenure')
     expect(validate({ ...valid, tenure: '12.5' })).toHaveProperty('tenure')
     expect(validate({ ...valid, tenure: '601' })).toHaveProperty('tenure')
+  })
+})
+
+describe('formatCurrency', () => {
+  it('formats finite values as Indian rupee currency', () => {
+    const formatted = formatCurrency(115495.94)
+    expect(formatted).toContain('₹')
+    expect(formatted).toMatch(/1,15,495\.94/)
+  })
+
+  it('returns a placeholder for non-finite values', () => {
+    expect(formatCurrency(Number.POSITIVE_INFINITY)).toBe('—')
+    expect(formatCurrency(Number.NaN)).toBe('—')
   })
 })

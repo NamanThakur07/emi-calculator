@@ -1,11 +1,6 @@
 import { useMemo, useState } from 'react'
-import {
-  calculateEmi,
-  formatCurrency,
-  validate,
-  type FieldErrors,
-  type RawEmiFields,
-} from '../lib/emi'
+import { calculateEmi, formatCurrency, validate, type RawEmiFields } from '../lib/emi'
+import NumberField from './NumberField'
 import './EmiCalculator.css'
 
 const INITIAL: RawEmiFields = {
@@ -13,6 +8,40 @@ const INITIAL: RawEmiFields = {
   rate: '8.5',
   tenure: '60',
 }
+
+interface FieldConfig {
+  key: keyof RawEmiFields
+  id: string
+  label: string
+  prefix?: string
+  suffix?: string
+  min?: number
+  max?: number
+  step?: number | 'any'
+  inputMode?: 'decimal' | 'numeric'
+}
+
+const FIELDS: ReadonlyArray<FieldConfig> = [
+  { key: 'amount', id: 'emi-amount', label: 'Loan amount', prefix: '₹', min: 1 },
+  {
+    key: 'rate',
+    id: 'emi-rate',
+    label: 'Interest rate (p.a.)',
+    suffix: '%',
+    min: 0,
+    max: 100,
+  },
+  {
+    key: 'tenure',
+    id: 'emi-tenure',
+    label: 'Tenure',
+    suffix: 'months',
+    min: 1,
+    max: 600,
+    step: 1,
+    inputMode: 'numeric',
+  },
+]
 
 export interface EmiCalculatorProps {
   /** Initial values for the three inputs. */
@@ -23,7 +52,7 @@ export interface EmiCalculatorProps {
 export default function EmiCalculator({ initialValues }: EmiCalculatorProps) {
   const [fields, setFields] = useState<RawEmiFields>({ ...INITIAL, ...initialValues })
 
-  const errors: FieldErrors = useMemo(() => validate(fields), [fields])
+  const errors = useMemo(() => validate(fields), [fields])
   const isValid = Object.keys(errors).length === 0
 
   const result = useMemo(() => {
@@ -46,65 +75,16 @@ export default function EmiCalculator({ initialValues }: EmiCalculatorProps) {
         <p>Estimate your monthly payment and total interest.</p>
       </header>
 
-      <form className="emi-form" noValidate onSubmit={(e) => e.preventDefault()}>
-        <div className="field">
-          <label htmlFor="emi-amount">Loan amount</label>
-          <div className="input-wrap">
-            <span className="prefix" aria-hidden="true">₹</span>
-            <input
-              id="emi-amount"
-              type="number"
-              inputMode="decimal"
-              min="1"
-              step="any"
-              value={fields.amount}
-              aria-invalid={Boolean(errors.amount)}
-              aria-describedby={errors.amount ? 'emi-amount-error' : undefined}
-              onChange={(e) => update('amount', e.target.value)}
-            />
-          </div>
-          {errors.amount && <p id="emi-amount-error" className="error">{errors.amount}</p>}
-        </div>
-
-        <div className="field">
-          <label htmlFor="emi-rate">Interest rate (p.a.)</label>
-          <div className="input-wrap">
-            <input
-              id="emi-rate"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              max="100"
-              step="any"
-              value={fields.rate}
-              aria-invalid={Boolean(errors.rate)}
-              aria-describedby={errors.rate ? 'emi-rate-error' : undefined}
-              onChange={(e) => update('rate', e.target.value)}
-            />
-            <span className="suffix" aria-hidden="true">%</span>
-          </div>
-          {errors.rate && <p id="emi-rate-error" className="error">{errors.rate}</p>}
-        </div>
-
-        <div className="field">
-          <label htmlFor="emi-tenure">Tenure</label>
-          <div className="input-wrap">
-            <input
-              id="emi-tenure"
-              type="number"
-              inputMode="numeric"
-              min="1"
-              max="600"
-              step="1"
-              value={fields.tenure}
-              aria-invalid={Boolean(errors.tenure)}
-              aria-describedby={errors.tenure ? 'emi-tenure-error' : undefined}
-              onChange={(e) => update('tenure', e.target.value)}
-            />
-            <span className="suffix" aria-hidden="true">months</span>
-          </div>
-          {errors.tenure && <p id="emi-tenure-error" className="error">{errors.tenure}</p>}
-        </div>
+      <form className="emi-form" noValidate onSubmit={(event) => event.preventDefault()}>
+        {FIELDS.map(({ key, ...config }) => (
+          <NumberField
+            key={key}
+            {...config}
+            value={fields[key]}
+            error={errors[key]}
+            onChange={(value) => update(key, value)}
+          />
+        ))}
       </form>
 
       <div className="results" aria-live="polite">

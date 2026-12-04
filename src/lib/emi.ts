@@ -26,9 +26,7 @@ export function calculateEmi({ amount, annualRate, tenureMonths }: EmiInput): Em
   const n = tenureMonths
 
   const monthlyEmi =
-    r === 0
-      ? amount / n
-      : (amount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
+    r === 0 ? amount / n : (amount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
 
   const totalPayable = monthlyEmi * n
   const totalInterest = totalPayable - amount
@@ -44,6 +42,9 @@ export interface RawEmiFields {
 
 export type FieldErrors = Partial<Record<keyof RawEmiFields, string>>
 
+/** Upper bound keeps the calculation comfortably inside IEEE-754 range. */
+export const MAX_AMOUNT = 1_000_000_000_000
+
 /** Validate raw string inputs and return per-field error messages. */
 export function validate({ amount, rate, tenure }: RawEmiFields): FieldErrors {
   const errors: FieldErrors = {}
@@ -52,6 +53,7 @@ export function validate({ amount, rate, tenure }: RawEmiFields): FieldErrors {
   if (amount.trim() === '') errors.amount = 'Loan amount is required.'
   else if (!Number.isFinite(principal)) errors.amount = 'Enter a valid number.'
   else if (principal <= 0) errors.amount = 'Loan amount must be greater than 0.'
+  else if (principal > MAX_AMOUNT) errors.amount = 'Loan amount is too large (max ₹1 trillion).'
 
   const annualRate = Number(rate)
   if (rate.trim() === '') errors.rate = 'Interest rate is required.'
@@ -71,6 +73,7 @@ export function validate({ amount, rate, tenure }: RawEmiFields): FieldErrors {
 
 /** Format a number as Indian-style currency with two decimals. */
 export function formatCurrency(value: number): string {
+  if (!Number.isFinite(value)) return '—'
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
