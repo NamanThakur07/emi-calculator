@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/emicalculator.test.tsx","./src/components/emicalculator.tsx","./src/lib/emi.test.ts","./src/lib/emi.ts","./src/test/setup.ts","./vite.config.ts"],"version":"5.9.3"}

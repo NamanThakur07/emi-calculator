@@ -1,0 +1,133 @@
+.emi-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.emi-header {
+  padding: 24px 28px 8px;
+}
+
+.emi-header h1 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  color: #0f172a;
+}
+
+.emi-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.emi-form {
+  padding: 16px 28px 8px;
+  display: grid;
+  gap: 16px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-wrap:focus-within {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.input-wrap .prefix,
+.input-wrap .suffix {
+  padding: 0 12px;
+  color: #64748b;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.input-wrap input {
+  flex: 1;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 1rem;
+  color: #0f172a;
+  background: transparent;
+  -moz-appearance: textfield;
+}
+
+.input-wrap input::-webkit-outer-spin-button,
+.input-wrap input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-wrap input[aria-invalid='true'] {
+  color: #b91c1c;
+}
+
+.error {
+  margin: 6px 0 0;
+  color: #b91c1c;
+  font-size: 0.8rem;
+}
+
+.results {
+  margin: 16px 28px 28px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  display: grid;
+  gap: 12px;
+}
+
+.results .result {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.result-label {
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.result strong {
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result.primary {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.result.primary strong {
+  color: #4f46e5;
+  font-size: 1.6rem;
+}
+
+.results-placeholder {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-align: center;
+}
